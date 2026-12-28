@@ -1,0 +1,9 @@
+﻿Veri Seti Dili,Model,Doğruluk (%)
+Türkçe Videolar,Lojistik Regresyon,79.66
+Türkçe Videolar,Multinomial Naive Bayes,78.29
+Türkçe Videolar,Rastgele Orman (Random Forest),78.63
+Türkçe Videolar,Yapay Sinir Ağı (MLP),74.87
+İngilizce Videolar,Lojistik Regresyon,74.14
+İngilizce Videolar,Multinomial Naive Bayes,72.41
+İngilizce Videolar,Rastgele Orman (Random Forest),69.75
+İngilizce Videolar,Yapay Sinir Ağı (MLP),67.71
