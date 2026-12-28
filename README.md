@@ -1,29 +1,47 @@
-# 📊 YouTube Yorumlarında BERT Duygu Analizi & Etkileşimli Karar Destek Panosu
+# YouTube Yorum Duygu Analizi ve ML Model Karşılaştırması
 
-> **Canlı Demo:** [İnteraktif Panoyu Görüntüle](https://yasemissa.github.io/youtube-duygu-analizi-panosu/)
+Canlı Pano: https://yasemissa.github.io/youtube-duygu-analizi-panosu/
 
-YouTube Data API ile 4 farklı konu alanındaki 9 videodan toplanan **6.972 ham yorumun** temizlenip **6.114 net yoruma** indirilmesi, ön eğitimli **BERT** modeliyle duygu etiketlemesi yapılması ve 4 klasik makine öğrenmesi modelinin **%64,7 taban doğruluğa** karşı kıyaslanmasını içeren uçtan uca veri bilimi projesidir.
+YouTube Data API v3 üzerinden 4 farklı konu başlığındaki 9 videodan (Türkçe ve İngilizce) toplanan yorumların temizlenmesi, BERT ile duygu etiketlemesinin yapılması ve TF-IDF + klasik makine öğrenmesi modellerinin karşılaştırılması.
 
-## ✨ Öne Çıkan Özellikler
-- **Tıklanabilir Konu & Video Filtreleme:** 4 konu ve 9 video arasında anında geçiş, dinamik KPI ve grafik güncellemesi.
-- **0–100 Min-Max Normalize Kelime Analizi:** Gökkuşağı ölçeği yerine tek renk tonlu (açıktan koyuya) sıralı skala ve *Tümü / Olumlu / Olumsuz* ayrımı.
-- **BERT Referanslı Model Karşılaştırması:** Lojistik Regresyon, Random Forest, Naive Bayes ve MLP modellerinin taban değerle (%64,7) kıyaslanması.
-- **Akademik Tasarım Standartları:** Temiz açık zemin, kurumsal orman yeşili (`#15803d`) ve kiremit kırmızısı (`#b9382c`) kontrastı, her grafikte sayı + yüzde gösterimi.
+## Veri ve Yöntem
 
-## 📈 Model Doğruluk Sonuçları (Test Seti)
-| Model | Türkçe Videolar | İngilizce Videolar |
+1. **Veri Toplama:** YouTube Data API ile video başına maksimum 800 yorum olmak üzere toplam **6.972 ham yorum** çekildi.
+2. **Ön İşleme:** Eksik ve tekrar eden kayıtlar, linkler ve özel karakterler temizlendi. Nötr sınıfı hariç tutularak ikili sınıflandırma (Olumlu / Olumsuz) için **6.114 net yorumluk** veri seti oluşturuldu.
+3. **Etiketleme:** `nlptown/bert-base-multilingual-uncased-sentiment` modeli ile 1-2 yıldız *Olumsuz*, 4-5 yıldız *Olumlu* olarak etiketlendi.
+4. **Modelleme:** Veriler Türkçe ve İngilizce olarak ayrıldı (%80 eğitim, %20 test, `stratify=y`). `TfidfVectorizer(max_features=3000)` ile vektörleştirilen metinler dört farklı modelle eğitildi.
+
+## Sonuçlar (Test Seti Doğruluğu)
+
+Veri setindeki çoğunluk sınıfı (Olumsuz) oranı **%64,7**'dir. Modeller bu taban değere (baseline) karşı değerlendirilmiştir.
+
+| Model | Türkçe Seti | İngilizce Seti |
 | :--- | :---: | :---: |
-| **Lojistik Regresyon** | **%79,66** | **%74,14** |
+| Logistic Regression | **%79,66** | **%74,14** |
 | Random Forest | %78,63 | %69,75 |
 | Multinomial Naive Bayes | %78,29 | %72,41 |
-| Yapay Sinir Ağı (MLP) | %74,87 | %67,71 |
+| MLP Classifier | %74,87 | %67,71 |
 
-*Referans (Taban Doğruluk): **%64,7** (en sık sınıf oranı).*
+Lojistik Regresyon her iki dilde de en yüksek doğruluğa ulaşmıştır. Türkçe setteki skorların görece yüksek çıkması, konu gruplarındaki (özellikle Kilo ve Metabolizma videoları) sınıf dengesizliğiyle ilişkilidir.
 
-## 🛠️ Kullanılan Teknolojiler
-`Python` • `pandas` • `BERT` • `scikit-learn` • `Plotly` • `HTML/CSS/JS` • `GitHub Pages`
+## Karar Destek Panosu (`index.html`)
 
-## 📂 Proje Dosyaları
-- `index.html` — Tek başına çalışan etkileşimli karar destek panosu.
-- `YouTube_Duygu_Analizi_Projesi.ipynb` — Veri çekme, ön işleme, BERT ve ML modelleme kodları.
-- `islenmis_veri.csv` / `model_sonuclari.csv` — Temizlenmiş veri ve model metrikleri.
+Modellerin çıktılarını ve veri dağılımını incelemek için Plotly ve saf HTML/JS kullanılarak tek başına çalışabilen bir arayüz hazırlandı.
+
+- **Filtreleme:** Konu grubu ve tekil video bazında dinamik KPI ve grafik güncellemesi.
+- **Metin Madenciliği:** En sık geçen 15 kelimenin 0-100 min-max normalizasyonu ve tek renk tonlu (sequential) ölçekle gösterimi.
+- **Görselleştirme Kuralları:** Renk karmaşasından kaçınılmış; olumlu/doğruluk serilerinde `#15803d`, olumsuz/taban çizgisi serilerinde `#b9382c` kontrastı kullanılmıştır.
+
+## Dosya Yapısı
+
+- `YouTube_Duygu_Analizi_Projesi.ipynb`: Veri çekme, BERT etiketleme, EDA ve model eğitim kodları. (API anahtarı kaldırılmıştır.)
+- `islenmis_veri.csv`: Etiketlenmiş ve temizlenmiş veri seti.
+- `model_sonuclari.csv`: Model doğruluk metrikleri.
+- `index.html`: GitHub Pages üzerinden sunulan etkileşimli pano.
+
+## Gereksinimler ve Çalıştırma
+
+Kodları tekrar çalıştırmak için Google Colab veya yerel bir Jupyter ortamında aşağıdaki kütüphaneler yeterlidir:
+
+```bash
+pip install pandas scikit-learn transformers torch google-api-python-client matplotlib seaborn
