@@ -6,10 +6,19 @@ YouTube Data API v3 üzerinden 4 farklı konu başlığındaki 9 videodan (Türk
 
 ## Veri ve Yöntem
 
-1. **Veri Toplama:** YouTube Data API ile video başına maksimum 800 yorum olmak üzere toplam **6.972 ham yorum** çekildi.
-2. **Ön İşleme:** Eksik ve tekrar eden kayıtlar, linkler ve özel karakterler temizlendi. Nötr sınıfı hariç tutularak ikili sınıflandırma (Olumlu / Olumsuz) için **6.114 net yorumluk** veri seti oluşturuldu.
+1. **Veri Toplama:** YouTube Data API v3 kullanılarak **9 video** üzerinden veri çekildi. Videolar **2 İngilizce (EN)** ve **2 Türkçe (TR)** olmak üzere **4 konu başlığına** ayrıldı:
+   - *Siber Güvenlik (EN)* — 3 video (Veritasium, 3Blue1Brown, IBM Technology)
+   - *İklim Değişikliği (EN)* — 2 video (Kurzgesagt, National Geographic)
+   - *Yapay Zeka (TR)* — 2 video (Ruhi Çenet, Evrim Ağacı)
+   - *Kilo ve Metabolizma (TR)* — 2 video (Evrim Ağacı)
+
+   Video başına en fazla **800 yorum** olacak şekilde (IBM Technology videosunda 572, diğerlerinde 800) toplam **6.972 ham yorum** toplandı.
+
+2. **Ön İşleme:** Eksik, tekrar eden (duplicate) ve çok kısa kayıtlar ile link/özel karakterler temizlendi (temizlik sonrası 6.852 yorum). BERT etiketlemesinde nötr sınıfı dışarıda bırakılarak ikili sınıflandırma (Olumlu / Olumsuz) için **6.114 net yorumluk** final veri seti elde edildi.
+
 3. **Etiketleme:** `nlptown/bert-base-multilingual-uncased-sentiment` modeli ile 1-2 yıldız *Olumsuz*, 4-5 yıldız *Olumlu* olarak etiketlendi.
-4. **Modelleme:** Veriler Türkçe ve İngilizce olarak ayrıldı (%80 eğitim, %20 test, `stratify=y`). `TfidfVectorizer(max_features=3000)` ile vektörleştirilen metinler dört farklı modelle eğitildi.
+
+4. **Karşılaştırma ve Modelleme:** Konu ve video bazında duygu dağılımları ile beğeni sayıları karşılaştırıldı. Ayrıca veriler Türkçe ve İngilizce olarak ayrılıp (%80 eğitim, %20 test, `stratify=y`) `TfidfVectorizer(max_features=3000)` ile vektörleştirildi ve 4 klasik ML modeli (Logistic Regression, Random Forest, Multinomial Naive Bayes, MLP) %64,7 çoğunluk sınıfı tabanına karşı kıyaslandı.
 
 ## Sonuçlar (Test Seti Doğruluğu)
 
